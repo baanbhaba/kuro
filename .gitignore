@@ -1,0 +1,26 @@
+# Dependencies & Package Managers
+node_modules/
+
+# Build & Packaged Outputs
+dist/
+dist-electron/
+release/
+electron/native/
+native-core/target/
+*.AppImage
+*.tsbuildinfo
+
+# Environment & Local Secrets
+.env
+.env.*
+
+# Runtime Databases, Caches & Logs
+*.sqlite
+*.sqlite3
+*.db
+*.log
+npm-debug.log*
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db

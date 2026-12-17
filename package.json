@@ -1,0 +1,89 @@
+{
+  "name": "kuro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first desktop music player with Hybrid Rust Core + Electron/React UI",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "build:native": "cargo build --release --manifest-path native-core/Cargo.toml --workspace && mkdir -p electron/native && cp native-core/target/release/libnative_core.so electron/native/native_core.node && cp native-core/target/release/audio-worker electron/native/audio-worker",
+    "build:native:debug": "cargo build --manifest-path native-core/Cargo.toml --workspace && mkdir -p electron/native && cp native-core/target/debug/libnative_core.so electron/native/native_core.node && cp native-core/target/debug/audio-worker electron/native/audio-worker",
+    "build:electron": "esbuild electron/main.ts --bundle --platform=node --format=cjs --outfile=dist-electron/main.js --external:electron --external:youtubei.js --external:@ghostery/adblocker-electron --external:*.node && esbuild electron/preload.ts --bundle --platform=node --format=cjs --outfile=dist-electron/preload.js --external:electron && esbuild electron/miniPreload.ts --bundle --platform=node --format=cjs --outfile=dist-electron/miniPreload.js --external:electron && esbuild electron/ytPreload.ts --bundle --platform=node --format=cjs --outfile=dist-electron/ytPreload.js --external:electron",
+    "build:ui": "vite build",
+    "build": "npm run build:native && npm run build:electron && npm run build:ui",
+    "dev": "npm run build:native:debug && npm run build:electron && concurrently -k -n vite,app \"vite --port 5173\" \"wait-on http://localhost:5173 && VITE_DEV_SERVER_URL=http://localhost:5173 ${ELECTRON_BIN:-electron43} .\"",
+    "start": "npm run build && ${ELECTRON_BIN:-electron43} .",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
+    "test:rust": "cargo test --manifest-path native-core/Cargo.toml --workspace",
+    "test:ui": "vitest run",
+    "test": "npm run test:rust && npm run test:ui",
+    "pack": "npm run build && sh -c 'electron-builder --linux --config.electronDist=${ELECTRON_DIST:-/usr/lib/electron43} --config.electronVersion=${ELECTRON_VERSION:-43.8.9}'"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "@tanstack/react-virtual": "^3.13.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "youtubei.js": "^18.3.0",
+    "zustand": "^5.0.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^9.1.2",
+    "electron": "^43.8.9",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.0",
+    "jsdom": "^26.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.8.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "wait-on": "^8.0.3"
+  },
+  "build": {
+    "appId": "com.kuro.desktop",
+    "productName": "Kuro",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "electron/native",
+        "to": "native"
+      },
+      {
+        "from": "build/tray-frames",
+        "to": "tray-frames"
+      },
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      }
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/@ghostery/adblocker-electron*/**"
+    ],
+    "linux": {
+      "executableName": "kuro",
+      "icon": "build/icon.png",
+      "category": "AudioVideo;Audio;Player;Music;",
+      "target": [
+        "AppImage",
+        "dir"
+      ]
+    }
+  }
+}
