@@ -55,10 +55,22 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build native core, electron, and UI
-        env:
-          PKG_CONFIG_PATH: ${{ matrix.platform == 'win' && format('{0}\ucrt64\lib\pkgconfig', steps.msys2.outputs.msys2-location) || '' }}
+      - name: Build native core, electron, and UI (Linux)
+        if: matrix.platform == 'linux'
         run: npm run build
+
+      - name: Build native core, electron, and UI (Windows)
+        if: matrix.platform == 'win'
+        shell: bash
+        env:
+          PKG_CONFIG_PATH: ${{ format('{0}\ucrt64\lib\pkgconfig', steps.msys2.outputs.msys2-location) }}
+        run: |
+          cargo build --release --manifest-path native-core/Cargo.toml --workspace
+          mkdir -p electron/native
+          cp native-core/target/release/native_core.dll electron/native/native_core.node
+          cp native-core/target/release/audio-worker.exe electron/native/audio-worker.exe
+          npm run build:electron
+          npm run build:ui
 
       - name: Package Linux AppImage
         if: matrix.platform == 'linux'
@@ -67,11 +79,7 @@ jobs:
       - name: Package Windows Installer
         if: matrix.platform == 'win'
         shell: bash
-        run: |
-          mkdir -p electron/native
-          cp native-core/target/release/native_core.dll electron/native/native_core.node
-          cp native-core/target/release/audio-worker.exe electron/native/audio-worker.exe
-          npx electron-builder --win nsis --publish never
+        run: npx electron-builder --win nsis --publish never
 
       - name: Upload Release Assets
         uses: softprops/action-gh-release@v2
