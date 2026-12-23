@@ -1,6 +1,7 @@
 {
   "name": "kuro",
   "version": "1.0.0",
+  "author": "baanbhaba",
   "private": true,
   "description": "Local-first desktop music player with Hybrid Rust Core + Electron/React UI",
   "main": "dist-electron/main.js",
@@ -89,8 +90,7 @@
       "target": [
         "nsis"
       ],
-      "icon": "build/icon.png",
-      "publisherName": "baanbhaba"
+      "icon": "build/icon.png"
     },
     "nsis": {
       "oneClick": false,
