@@ -3,7 +3,7 @@ pub mod mpris;
 
 #[cfg(not(target_os = "linux"))]
 pub mod mpris {
-    #[derive(Debug, Clone)]
+    #[derive(Clone, Debug)]
     pub enum MprisCommand {
         Play,
         Pause,
@@ -12,26 +12,25 @@ pub mod mpris {
         Next,
         Previous,
         SeekOffsetUs(i64),
-        SetPositionUs(i64, i64),
+        SetPositionUs(i64),
         SetVolume(f64),
-        Raise,
-        Quit,
+        SetLoopStatus(String),
+        SetShuffle(bool),
     }
 
-    #[derive(Debug, Clone, Default)]
+    #[derive(Clone, Debug, Default)]
     pub struct MprisSnapshot {
+        pub playback_status: String,
+        pub loop_status: String,
+        pub shuffle: bool,
+        pub volume: f64,
+        pub position_us: i64,
         pub track_id: i64,
         pub title: String,
         pub artist: String,
         pub album: String,
         pub art_file_url: String,
         pub duration_us: i64,
-        pub position_us: i64,
-        pub status: String,
-        pub volume: f64,
-        pub can_go_next: bool,
-        pub can_go_previous: bool,
-        pub rate: f64,
     }
 
     pub struct MprisServer;
