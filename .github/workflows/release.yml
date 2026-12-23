@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+          - os: windows-latest
+            platform: win
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build native core, electron, and UI
+        run: npm run build
+
+      - name: Package Linux AppImage
+        if: matrix.platform == 'linux'
+        run: npx electron-builder --linux AppImage --publish never
+
+      - name: Package Windows Installer
+        if: matrix.platform == 'win'
+        shell: bash
+        run: |
+          mkdir -p electron/native
+          cp native-core/target/release/native_core.dll electron/native/native_core.node
+          cp native-core/target/release/audio-worker.exe electron/native/audio-worker.exe
+          npx electron-builder --win nsis --publish never
+
+      - name: Upload Release Assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/*.AppImage
+            release/*.exe

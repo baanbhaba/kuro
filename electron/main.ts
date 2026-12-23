@@ -45,15 +45,19 @@ import {
 } from './ytPlayerWindow';
 
 function nativeAssetPath(file: string): string {
-  return app.isPackaged
-    ? path.join(process.resourcesPath, 'native', file)
-    : path.resolve(__dirname, '../electron/native', file);
+  const packaged = path.join(process.resourcesPath, 'native', file);
+  if (app.isPackaged && fs.existsSync(packaged)) {
+    return packaged;
+  }
+  return path.resolve(__dirname, '../electron/native', file);
 }
 
 function buildAssetPath(...segments: string[]): string {
-  return app.isPackaged
-    ? path.join(process.resourcesPath, ...segments)
-    : path.resolve(__dirname, '../build', ...segments);
+  const packaged = path.join(process.resourcesPath, ...segments);
+  if (app.isPackaged && fs.existsSync(packaged)) {
+    return packaged;
+  }
+  return path.resolve(__dirname, '../build', ...segments);
 }
 
 // Load compiled Rust N-API addon (after single-instance lock so second instance exits immediately)
