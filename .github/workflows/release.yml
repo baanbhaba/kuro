@@ -39,6 +39,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libmpv-dev pkg-config
 
       - name: Install Windows system dependencies
+        id: msys2
         if: matrix.platform == 'win'
         uses: msys2/setup-msys2@v2
         with:
@@ -49,14 +50,14 @@ jobs:
       - name: Add MSYS2 to PATH
         if: matrix.platform == 'win'
         shell: bash
-        run: echo "C:\msys64\ucrt64\bin" >> "$GITHUB_PATH"
+        run: echo "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin" >> "$GITHUB_PATH"
 
       - name: Install dependencies
         run: npm ci
 
       - name: Build native core, electron, and UI
         env:
-          PKG_CONFIG_PATH: ${{ matrix.platform == 'win' && 'C:\msys64\ucrt64\lib\pkgconfig' || '' }}
+          PKG_CONFIG_PATH: ${{ matrix.platform == 'win' && format('{0}\ucrt64\lib\pkgconfig', steps.msys2.outputs.msys2-location) || '' }}
         run: npm run build
 
       - name: Package Linux AppImage
