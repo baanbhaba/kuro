@@ -38,10 +38,25 @@ jobs:
         if: matrix.platform == 'linux'
         run: sudo apt-get update && sudo apt-get install -y libmpv-dev pkg-config
 
+      - name: Install Windows system dependencies
+        if: matrix.platform == 'win'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-mpv mingw-w64-x86_64-pkgconf
+
+      - name: Add MSYS2 to PATH
+        if: matrix.platform == 'win'
+        shell: bash
+        run: echo "C:\msys64\mingw64\bin" >> "$GITHUB_PATH"
+
       - name: Install dependencies
         run: npm ci
 
       - name: Build native core, electron, and UI
+        env:
+          PKG_CONFIG_PATH: ${{ matrix.platform == 'win' && 'C:\msys64\mingw64\lib\pkgconfig' || '' }}
         run: npm run build
 
       - name: Package Linux AppImage
